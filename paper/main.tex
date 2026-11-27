@@ -1,0 +1,268 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\EB}{\mathrm{EB}}
+\newcommand{\PPT}{\mathrm{PPT}}
+\newcommand{\DOC}{\mathrm{DOC}}
+\newcommand{\LDOI}{\mathrm{LDOI}}
+\newcommand{\CLDUI}{\mathrm{CLDUI}}
+\newcommand{\LDUI}{\mathrm{LDUI}}
+\newcommand{\TCP}{\mathrm{TCP}}
+\newcommand{\PCP}{\mathrm{PCP}}
+\newcommand{\CPcone}{\mathcal{CP}}
+\newcommand{\DNN}{\mathcal{DNN}}
+\newcommand{\Diag}{\operatorname{Diag}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\RePart}{\operatorname{Re}}
+
+\title{\textbf{Dimension-Free Coupled-Gram Certificates, All-Gauge Separations, and Sharp Bounds for PPT-Squared Diagonal Orthogonal Covariant Channels}}
+\author{CraneBW}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The positive-partial-transpose-squared ($\PPT^2$) conjecture asks whether the composition of any two PPT linear maps is entanglement breaking (EB). Within the diagonal orthogonal covariant ($\DOC$) class, dimension $d=4$ is the first unresolved deterministic case; recently M\'arquez Gonz\'alez (arXiv:2609.32979v1) derived a toroidal-core sufficient condition $(AD)_{ij}\ge 2\lfloor\sqrt{d}\rfloor\sqrt{A_{ii}A_{jj}D_{ii}D_{jj}}$ whose coefficient grows as $\Theta(\sqrt{d})$ (and equals $4$ for $d=4,5,6$). Here we establish sharp dimension-free certificates, strict separation theorems, and exact extreme-ray reductions for $\DOC$ compositions across all finite dimensions.
+
+First, we prove that damping both off-diagonal coherence sectors of any $d$-dimensional PPT $\DOC$ composition by $\eta_d = d/[2(d-1)]$ universally yields a factor-width-two triplewise completely positive ($\TCP$) decomposition, and that $\eta_d$ is strictly sharp for factor width two. Second, using the algebraic modulus-matching identity $|h_i|^2-|k_i|^2=(|b_i|^2-|c_i|^2)(|e_i|^2-|f_i|^2)$ together with a $\le 3$-coordinate toroidal extension lemma, we prove that $(AD)_{ij}\ge c\sqrt{A_{ii}A_{jj}D_{ii}D_{jj}}\,w_i/w_j$ (for any positive gauge $w>0$) implies EB with $c=2$ through $n\le 6$ active indices---halving the prior bound in dimensions $4,5,6$---and with the dimension-free constant $c_r = 2 + 2(r-1)^2/(2r-1)^2 \le 5/2$ ($r=\lfloor\sqrt{n}\rfloor$) in every dimension. We further extend $c=2$ to $n\le 8$ and $n\le 10$ under real-up-to-phase correlation restrictions, strictly improve $c_r$ for every fixed $n\ge 7$ (giving $31/14 < 20/9$ at $n=7$), and exhibit a $24$-dimensional Gaussian-rational four-correlation instance proving $c_{\mathrm{univ}} \ge 2 + 1/298120642560000 > 2$. Third, we prove unconditional EB through $n\le 6$ whenever both inputs satisfy $A_{ij}A_{ji}\ge A_{ii}A_{jj}$ and $D_{ij}D_{ji}\ge D_{ii}D_{jj}$ (even when diagonal entries fall below $2p_i^2$), alongside unconditional EB for orthogonal-neighborhood supports, rank-one coherence sectors, and symmetric-population four-site Cauchy-ratio squares. Fourth, we formulate a completely positive coordinate-weight certificate (an exact SDP at fixed gauge in $d=4$ via $\CPcone_4=\DNN_4$) and prove that an explicit non-EB extreme PPT $\DOC_4$ ray has a square lying strictly inside the $\LDOI$ separable cone (explicit $16$-atom Gaussian-rational decomposition) while violating the coordinate-weight certificate for \emph{every} $L\in\DNN_4$ and \emph{every} positive gauge $w>0$ throughout an explicit $\ell_\infty$ ball of radius $10^{-6}$, with realizations as exact Gaussian-rational trace-preserving channels and a connected five-site square. Finally, while full unconditional $\DOC_4$ $\PPT^2$ remains open, we prove exact equivalence of trace-preserving and general-map versions, give an exact nullity-one extreme-ray reduction, certify $984$ rounded integer compositions ($468$ in $d=4$, $516$ in $d=5$) as exact EB, and perform $3{,}295$ LDOI/CLDUI/LDUI DPS solves and $60$ adversarial DPS-dual alternating trajectories without finding a counterexample. All exact algebraic certificates and $54$ exported theorems are machine-checked in Python/FLINT and Lean~4.36.0.
+\end{abstract}
+
+\section{Introduction and Preliminaries}
+
+A central open problem in quantum information theory is Christandl's $\PPT^2$ conjecture \cite{ChristandlMullerHermesWolf2019}: must the composition $\Phi \circ \Psi$ of two positive-partial-transpose (PPT) linear maps on $M_d(\CC)$ always be entanglement breaking (EB)? The conjecture is settled for all maps in dimensions $d \le 3$ \cite{ChristandlMullerHermesWolf2019,ChenYangTang2019}, for compositions of two diagonal unitary covariant (DUC/CDUC) maps \cite{SinghNechita2022}, and when one factor is DUC/CDUC and the other is diagonal orthogonal covariant ($\DOC$) \cite{NechitaPark2026}. For two deterministic $\DOC$ maps, dimension $d=4$ is the smallest unresolved case \cite{BritzLaurent2025,MarquezGonzalez2026}.
+
+\subsection{DOC Parametrization, Composition, and Trace-Preserving Reduction}
+A linear map $\Phi_{A,B,C}: M_d(\CC)\to M_d(\CC)$ is $\DOC$ ($\Phi(OXO)=O\Phi(X)O$ for all diagonal $O$ with $O_{ii}\in\{\pm 1\}$) if and only if it is specified by a real population matrix $A\in M_d(\RR)$ and Hermitian coherence matrices $B,C\in \mathrm{Herm}_d(\CC)$ sharing a common diagonal $\diag(A)=\diag(B)=\diag(C)$ \cite{SinghNechita2021}:
+\begin{equation}
+  \Phi_{A,B,C}(X) = \Diag(A\diag X) + B^0 \odot X + C^0 \odot X^T,
+\end{equation}
+where $X^0 = X - \Diag(\diag X)$ and $\odot$ denotes the Hadamard product. In the output-first Choi convention, $\Phi_{A,B,C}$ is PPT if and only if $A\ge 0$ entrywise, $B\succeq 0$, $C\succeq 0$, and $A_{ij}A_{ji} \ge \max(|B_{ij}|^2, |C_{ij}|^2)$ for all $i,j$. Composing $\Phi_{A,B,C}$ and $\Phi_{D,E,F}$ yields $\Phi_{G,H,K}$ with
+\begin{equation}\label{eq:comp}
+  G = AD, \qquad H_{ij} = B_{ij}E_{ij} + C_{ij}\bar F_{ij}\;\;(i\ne j), \qquad
+  K_{ij} = B_{ij}F_{ij} + C_{ij}\bar E_{ij}\;\;(i\ne j),
+\end{equation}
+and $H_{ii}=K_{ii}=G_{ii}$. We write $S_H = B\odot E + C\odot F^T$ and $S_K = B\odot F + C\odot E^T$ for the raw Schur sums before diagonal replacement, and $p_i = \sqrt{A_{ii}D_{ii}}$. By \cite{SinghNechita2021}, $\Phi_{G,H,K}\in\EB$ if and only if $(G,H,K)$ lies in the triplewise completely positive cone $\TCP_d$: a finite sum of atoms $(st^T, hh^*, kk^*)$ with $s,t\ge 0$ and $|h_i|^2 = |k_i|^2 = s_i t_i$.
+
+\begin{proposition}[Filtering and Exact Trace-Preserving Equivalence]\label{prop:tp}
+Diagonal filters $\Ad_l \Phi \Ad_r$ act on $(A,B,C)$ by multiplying $A$ into $\Diag(|l|^2) A \Diag(|r|^2)$ and applying diagonal congruences to $B,C$ with $l\odot r$ and $l\odot \bar r$, preserving $\DOC$, $\PPT$, and $\EB$. In any fixed dimension $d$, the all-pairs $\DOC$ $\PPT^2$ conjecture holds for all trace-preserving (TP) channels if and only if it holds for all PPT $\DOC$ linear maps; the same equivalence holds for auto-compositions $\Phi^2$.
+\end{proposition}
+\begin{proof}
+For positive column sums $c_j = \sum_i A_{ij}$ and $e_j = \sum_i (AD)_{ij}$, the pair of maps $\Phi\Ad_{c^{-1/2}}$ and $\Ad_{c^{1/2}}\Psi\Ad_{e^{-1/2}}$ is TP with composition $\Phi\Psi\Ad_{e^{-1/2}}$. Singular pairs arise as limits of positive-column pairs via $(A+\epsilon J,\, B+\epsilon I,\, C+\epsilon I)$, and $\TCP_d$ is closed. For squares, a positive left Perron eigenvector $w$ of $A$ with eigenvalue $\rho$ makes $\rho^{-1}\Diag(w)A\Diag(w)^{-1}$ TP while filtering $\Phi^2$ externally.
+\end{proof}
+
+When $p_i > 0$ for all $i$, choosing squared filter moduli $(1/p_i, \sqrt{D_{ii}/A_{ii}}, 1/p_i)$ normalizes both input diagonals to $1$ and sends $G_{ij}$ to $G_{ij}/(p_i p_j)$. Indices with $p_i=0$ carry zero off-diagonal Schur coherence and contribute only nonnegative classical populations after restriction to the active support.
+
+\section{Sharp Factor-Width-Two Coherence Retention}\label{sec:width2}
+
+Set $m_{ij} = \max(|H_{ij}|, |K_{ij}|)$ for $i\ne j$, and define the real comparison matrix $M_{ii} = G_{ii}$, $M_{ij} = -m_{ij}$ ($i\ne j$). For a PPT triple, $M\succeq 0$ is necessary and sufficient for a $\TCP$ decomposition whose atoms each have coherent support of size at most two. On the positive-diagonal support, the exact maximum width-two multiplier in $[0,1]$ is $\min(1, 1/\rho(T))$ where $T_{ii}=0$ and $T_{ij} = m_{ij}/\sqrt{G_{ii}G_{jj}}$ ($i\ne j$).
+
+\begin{theorem}[Optimal Width-Two Attenuation]\label{thm:width2}
+For every $d\ge 2$ and every pair of PPT $\DOC$ maps on $M_d(\CC)$, multiplying both off-diagonal coherence sectors of the composition by $\eta_d = \frac{d}{2(d-1)}$ yields a factor-width-two $\TCP$ map. No larger universal multiplier works for factor width two in dimension $d$.
+\end{theorem}
+\begin{proof}
+Put $r_{ij} = A_{ij}D_{ji}$, $b_{ij} = \max(|B_{ij}|,|C_{ij}|)$, and $e_{ij} = \max(|E_{ij}|,|F_{ij}|)$. Then $m_{ij} \le 2 b_{ij} e_{ij}$, while $b_{ij} e_{ij} \le p_i p_j$ and $b_{ij} e_{ij} \le \sqrt{r_{ij} r_{ji}}$. Assigning edge $ij$ vertex budgets $r_{ij} + p_i^2/(d-1)$ and $r_{ji} + p_j^2/(d-1)$ (summing to $G_{ii}$ at vertex $i$) yields geometric mean at least $\sqrt{r_{ij}r_{ji}} + p_i p_j/(d-1) \ge \eta_d m_{ij}$ by Cauchy--Schwarz (\texttt{DocPpt.edgeBudgetNonnegative}). Sharpness is witnessed by all six inputs equal to $J_d$, where $G=dJ_d$, $m_{ij}=2$, and the attenuated comparison matrix has eigenvalue $d - 2(d-1)\eta$ on the all-ones vector.
+\end{proof}
+
+Notice that $\eta_d = \frac{d}{2(d-1)}$ strictly improves the universal $1/2$ average obtained from \cite{NechitaPark2026} for every finite $d$ (giving $2/3$ in $d=4$). Writing $b'_{ij}=\min(|B_{ij}|,|C_{ij}|)$ and $e'_{ij}=\min(|E_{ij}|,|F_{ij}|)$, rearrangement $m_{ij}\le b_{ij}e_{ij}+b'_{ij}e'_{ij}$ (\texttt{DocPpt.rearrangement}) also shows that undamped width-two EB holds whenever $\Diag(p_i^2) - (b'_{ij}e'_{ij})_{i\ne j}\succeq 0$.
+
+\section{Coupled-Gram Certificates and Sharp Dimension Bounds}\label{sec:coupled}
+
+Work in unit input diagonals on $n$ active coordinates, so $B,C,E,F$ are complex correlation matrices. A \emph{coupled Gram representation} of $(S_H, S_K)$ with diagonal $c$ is a pair of random vectors $(h,k)$ such that $\EE[hh^*]$ and $\EE[kk^*]$ match $S_H, S_K$ off the diagonal and have diagonal $c$, with $|h_i|=|k_i|$ almost surely at every coordinate $i$.
+
+\begin{lemma}[Three-Coordinate Toroidal Extension]\label{lem:tor3}
+On any subset $I$ of at most three coordinates of a complex correlation matrix $B$, there exists a centered random vector $b$ with $\EE[bb^*]=B$ and $|b_i|=1$ almost surely for all $i\in I$.
+\end{lemma}
+\begin{proof}
+At an extreme correlation matrix $B=VV^*$ of rank $r$ on $n$ coordinates, Hermitian perturbations $V(I\pm\epsilon T)V^*$ with $\diag(VTV^*)=0$ force $r^2 \le n$. For $|I|\le 3$, all extremes have rank~$1$, so $B_{II}$ is toroidal. Drawing a centered unimodular phase vector $z_I \in \operatorname{ran} V_I$ with covariance $B_{II}$, setting $\xi = V_I^\dagger z_I + \xi_\perp$ (with independent centered $\xi_\perp$ of covariance $P_{\ker V_I}$) yields $b = V\xi$ with $\EE[bb^*]=B$ and $b_I = z_I$.
+\end{proof}
+
+\begin{theorem}[Dimension-Free Coupled-Gram Cores]\label{thm:coupled}
+Let $n \ge 1$ be the number of active coordinates and $r = \lfloor\sqrt{n}\rfloor$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For $n \le 6$, $(S_H, S_K)$ admits a coupled Gram representation of diagonal $c = 2$. The same holds in arbitrary dimension whenever the coordinates partition into $I\sqcup J$ with unit-modulus Gram samplers for $(B,C)$ on $I$ and $(E,F)$ on $J$, or whenever one input pair admits any coupled Gram representation (e.g.\ $C = PBP^*$ or $P\bar B P^*$ for diagonal unitary $P$).
+  \item In every dimension $n \ge 1$, the off-diagonals of $(S_H, S_K)$ admit a coupled Gram representation of diagonal
+  \begin{equation}\label{eq:cr}
+    c_r = 2 + \frac{2(r-1)^2}{(2r-1)^2} \le \frac{5}{2}.
+  \end{equation}
+\end{enumerate}
+Consequently, if $G_{ij} \ge c\, p_i p_j w_i/w_j$ for all active $i,j$ and some positive gauge $w>0$, then $\Phi_{A,B,C}\circ\Phi_{D,E,F} \in \EB$, with $c=2$ for $n\le 6$ and $c=c_r\le 5/2$ in all dimensions.
+\end{theorem}
+\begin{proof}
+Draw independent centered Gram vectors $b,c,e,f$ for $B,C,E,F$, and set $h_i = b_i e_i + c_i\bar f_i$, $k_i = b_i f_i + c_i\bar e_i$. Then $\EE[hh^*]=S_H$, $\EE[kk^*]=S_K$, and the cross terms cancel identically:
+\begin{equation}\label{eq:modmatch}
+  |h_i|^2 - |k_i|^2 = \bigl(|b_i|^2 - |c_i|^2\bigr)\bigl(|e_i|^2 - |f_i|^2\bigr)
+\end{equation}
+(Lean: \texttt{DocPpt.modulusDifference}). For $n\le 6$, split $\{1,\dots,n\} = I\sqcup J$ with $|I|,|J|\le 3$ and apply Lemma~\ref{lem:tor3} to $(B,C)$ on $I$ and $(E,F)$ on $J$; the right-hand side of \eqref{eq:modmatch} vanishes identically.
+
+For general $n$, decompose each correlation into extremes of rank at most $r$, embed unit Gram rows in $\CC^r$, and multiply by $\sqrt{r}$ times independent uniform unit vectors in $\CC^r$. The squared coordinate modulus $X$ has survival function $(1-t/r)^{r-1}$ on $[0,r]$, giving $\EE|X-Y| = 2(r-1)/(2r-1)$ for independent copies $X,Y$. Thus $\EE\max(|h_i|^2,|k_i|^2) = 2 + \frac{1}{2}(\EE|X-Y|)^2 = c_r$. Equalizing moduli conditionally via two independent antipodal phases of radius $\max(|h_i|,|k_i|)$ preserves both off-diagonal Grams and produces a finite $\TCP$ core at population cost $c_r w_i/w_j$ per active pair.
+\end{proof}
+
+Compared with \cite{MarquezGonzalez2026}, Theorem~\ref{thm:coupled} cuts the universal coefficient from $4$ to $2$ in dimensions $4,5,6$ (certified on \texttt{mixing-4.json}, where $G_{ii}=43/16, G_{ij}=21/8$ and $\rank S_H \ge 2$ defeat both the universal and rank-refined bounds of \cite{MarquezGonzalez2026}) and replaces the unbounded $\Theta(\sqrt{d})$ growth with the universal ceiling $5/2$.
+
+\begin{theorem}[Real Restrictions, Strict Finite-Rank Gains, and Lower Bound $> 2$]\label{thm:core-bounds}
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item If one factor's correlations are real up to diagonal phases, diagonal $c=2$ holds through $n\le 8$; if both factors are, through $n\le 10$ (since real extreme correlations on $\le 5$ coordinates have rank $\le 2$ by $r(r+1)/2 \le 5$, sampled at unit modulus by $x_i\pm i y_i$).
+  \item For unrestricted complex inputs, $c_r$ is strictly improved in every fixed dimension $n\ge 7$: at $n=7$ a two-site traceless Hermitian sampler gives $31/14 < 20/9$; at $n=8$ quaternion Lipschitz minimax separation on $\mathrm{SU}(2)\cong S^3$ gives $c^{(2)}(8) = 2 + \frac{1}{2}(\frac{2}{3} - \frac{1}{30000\cdot 8^8})^2 < 20/9$; and for $n\ge 9$, $U(r)$ packing gives $2 + (\mu_r - \kappa_{r,n})^2/2 < c_r$.
+  \item \textbf{Failure of $c=2$ in dimension $24$}: Indexing $24$ coordinates by pairs $(x,y)$ from the four tomographic qubit lines $e_1, e_2, (3,4)/5, (3,4i)/5$ with phases $\omega=1$ on all $16$ pairs and extra phases $\omega=-1,i$ on the $4$ standard-basis pairs, the Gaussian-rational inputs $B=E=J$, $C=XX^*$, $F=YY^*$ (\texttt{coupled-core-gap-24.json}) admit no coupled Gram core of diagonal $2$. Quantitative tomographic stability yields
+  \begin{equation}
+    2 + \frac{1}{298120642560000} \le c_{\mathrm{univ}} \le \frac{5}{2}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\section{Reciprocal Populations, Unconditional Subclasses, and Coordinate Weights}\label{sec:subclasses}
+
+\begin{theorem}[Reciprocal Population Products with Deficient Diagonals]\label{thm:reciprocal}
+Suppose on active coordinates $A_{ij}A_{ji} \ge A_{ii}A_{jj}$ and $D_{ij}D_{ji} \ge D_{ii}D_{jj}$ for all $i\ne j$. Then $\Phi_{A,B,C}\circ\Phi_{D,E,F} \in \EB$ whenever $n \le 6$ (or whenever Theorem~\ref{thm:coupled} gives a diagonal-$2$ core), even if a diagonal entry satisfies $G_{ii} < 2p_i^2$. Both projections $(G,H)$ and $(G,K)$ are $\PCP$ in every dimension.
+\end{theorem}
+\begin{proof}
+In unit diagonals, AM--GM on any directed simple cycle $S$ of length $\ell\ge 2$ yields $\prod_{i\in S} G_{i,\pi(i)} \ge \ell^\ell \ge 2^\ell$, so shortest-path weights give a gauge $w>0$ with $G_{ij}\ge 2w_i/w_j$ for all $i\ne j$. Put $u_{ij} = A_{ij}D_{ji}$; then $u_{ij}u_{ji}\ge 1$ and $G_{ii} = 1 + \sum_{j\ne i} u_{ij}$. At most one vertex $s$ can have $G_{ss} < 2$. Writing $S_0 = \sum_{j\ne s} u_{sj} \in (0,1)$, scaling the coupled core at vertex $s$ by $\lambda_s = 2S_0/(1+S_0)$ leaves residual coherence $m \le 2(1-\lambda_s)$ only on edges incident to $s$, whose vertex budgets fit via $y_j = G_{jj}-2 \ge u_{sj}^{-1}-1$ and the exact identity (\texttt{DocPpt.squaredSlack}):
+\begin{equation}
+  1 + S_0 - 2\lambda_s^2 - 4(1-\lambda_s)^2 \frac{S_0}{1-S_0} = \frac{(1-S_0)^2}{1+S_0} \ge 0.
+\end{equation}
+\end{proof}
+
+We verify Theorem~\ref{thm:reciprocal} on an explicit asymmetric complex non-toroidal four-site composition (\texttt{asymmetric-complex-4.json}) with $G_{11}=7/4 < 2$, certified by $16$ equiprobable Gaussian-rational atoms in Lean. We further establish unconditional EB for: (i)~output coherence graphs whose connected components have size $\le 3$; (ii)~any input having one of $B,C,E,F$ of factor width $\le 2$ (all $d$); (iii)~mutually orthogonal active neighborhoods per vertex (covering all pairs with triangle-free bidirectional population support in every $d$ via Bessel's inequality); (iv)~any pair with one rank-$1$ coherence sector in each factor ($n\le 6$, and all $d$ if both sectors of one factor have rank~$1$, where $\TCP\iff\PCP$); and (v)~symmetric-population $d=4$ outputs with $H\ge 0$ real and $K_{ij}=p_i\bar p_j H_{ij}R_{ij}$ ($R$ a real correlation), including unrestricted-magnitude squares with $C_{ij}=p_i\bar p_j B_{ij}\min(s_i,s_j)/\max(s_i,s_j)$ (proved via exact Cauchy determinants, requiring no lower population mixing threshold).
+
+\begin{theorem}[Completely Positive Coordinate-Weight Certificate]\label{thm:cpweight}
+In unit diagonals, let Theorem~\ref{thm:coupled} furnish a core of diagonal $c$, let $L = \sum_a l_a l_a^T \in \CPcone_d$ ($l_a\ge 0$), $w>0$, $U_{ij} = G_{ij} - cL_{ij}w_i/w_j$, and $t_{ij} = |1-L_{ij}|m_{ij}$ ($i\ne j$). If $U_{ij}\ge 0$, $U_{ij}U_{ji}\ge t_{ij}^2$ off the diagonal, and $\Diag(G_{ii}-cL_{ii}) - (t_{ij})_{i\ne j}\succeq 0$, then the composition is EB.
+\end{theorem}
+
+For $d=4$, $\CPcone_4 = \DNN_4$ makes searching over $L$ at fixed $w$ an exact SDP, strictly generalizing width-two ($L=0$), uniform cores ($L=J$), and star defects ($L=\lambda\lambda^T$).
+
+\section{Strict All-Gauge Separation Beyond Theorem~\ref{thm:cpweight}}\label{sec:separation}
+
+A natural question is whether Theorem~\ref{thm:cpweight} (with arbitrary $L\in\DNN_4$ and positive gauge $w$) might already be universally feasible in $d=4$. We prove that it is \textbf{strictly not}, even on squares of extreme PPT $\DOC_4$ rays whose compositions lie strictly inside the separable cone.
+
+\begin{theorem}[All-Gauge Separation and Rational TP Realizations]\label{thm:gap}
+Let $(t,s)=(40,399)/401$, $(u,v)=(10^8-1,20000)/(10^8+1)$, $V$ have rows $(1,0),(u,iv),(0,1),(t,s)$, $B=VV^*$, $C=P\bar B P^*$ with $P=\Diag(\omega_i^2)$, $\omega=(1,(3+4i)/5,1,(4-3i)/5)$, $A_{ii}=1$, upper-triangle entries $(u,0,t,v,2ut,s)$, and $A_{ji}=|B_{ij}|^2/A_{ij}$ ($A_{20}=0$). Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item $(A,B,C)$ generates a non-EB extreme ray of the four-dimensional PPT $\DOC$ cone (exact face nullity~$1$).
+  \item Its square $\Phi^2$ lies strictly in the interior of the $\LDOI$ separable cone, with an explicit $16$-atom Gaussian-rational product decomposition plus strictly positive classical residual $> 1/250$ (\texttt{all-gauge-gap-4.json}).
+  \item $\Phi^2$ violates Theorem~\ref{thm:cpweight} for \textbf{every} $L\in\DNN_4$ and \textbf{every} positive gauge $w>0$ (indeed even allowing instance-specific optimization over $c$), via the gauge-eliminated upper bound
+  \begin{equation}
+    -\frac{4799614717600000480}{1608010032160200160801} < 0
+  \end{equation}
+  on the residual comparison form evaluated at $(1,1,1,1)$. Both strict separability and all-gauge exclusion persist across the entire $\ell_\infty$ ball of radius $\epsilon = 10^{-6}$.
+  \item The same strict separation occurs on an infinite two-parameter family ($u=1$, $v=0$, $t=2n/(1+n^2)$, $n\ge 6$, $q>0$, certified by $17$ strictly positive polynomial coefficients), on an exact Gaussian-rational TP non-EB channel square, on an unequal pair of exact Gaussian-rational TP non-EB channels, and on a connected five-site square (\texttt{boundary-family.json}).
+\end{enumerate}
+\end{theorem}
+
+The key mechanism separating $\Phi^2$ from Theorem~\ref{thm:cpweight} is the weak two-step path through vertex $3$ between $\{0,1\}$ and $2$: any single uniform-cost core $L\in\DNN_4$ forces $\ell_{02},\ell_{12}$ tiny and $\ell_{23}$ close to $1$, which by Gram triangle inequality traps $\ell_{03},\ell_{13} \le 17/80$, whereas independent multi-support product atoms on triangle $\{0,1,3\}$ and edge $\{2,3\}$ decouple those amplitudes cleanly.
+
+\section{Extreme-Ray Reduction, Adversarial DPS Search, and Machine Audit}\label{sec:audit}
+
+\begin{proposition}[Exact Extreme-Ray Reduction]\label{prop:extreme}
+The $\DOC_d$ $\PPT^2$ conjecture holds if and only if it holds on pairs of extreme rays of the PPT $\DOC_d$ cone. A nonzero PPT triple $(A,B,C)$ lies on an extreme ray if and only if the linear face system annihilating the kernels of $B,C$, all zero entries of $A$, and all edge $2\times 2$ blocks has real nullity~$1$. Any remaining $d=4$ exception must have all four indices active, a connected output coherence graph, no width-two input coherence block, an indefinite output comparison matrix, every active edge saturating at least one PPT cross-bound, and a violation of Theorem~\ref{thm:reciprocal} on at least one edge.
+\end{proposition}
+
+To probe this exact boundary in $d=4$ and $d=5$, we ran two comprehensive numerical screening campaigns (strictly separated from our exact certificates) alongside exact integer rounding of every endpoint:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Pass-1 broad scan}: $924$ seeded and realignment-optimized complex pairs ($438$ in $d=4$, $486$ in $d=5$; max realignment ratios $0.9478$ and $0.9468$) tested across $3{,}295$ LDOI, CLDUI, and LDUI DPS solves up to level~$4$ (max block sizes $58$ in $d=4$, $99$ in $d=5$, matching \cite{BritzLaurent2025}); all $3{,}295$ main SCS solves returned optimal, and all $924/924$ rounded integer neighbors (\texttt{integer-neighbors.json}, including $66$ strictly excluding width-two decompositions even when moduli are rounded down) carry exact EB certificates.
+  \item \textbf{Pass-2 adversarial DPS-dual search on extreme rays}: Starting from $14$ exact nullity-$1$ extreme rays (including sparse singly-tight rays violating all six reciprocal bounds of Theorem~\ref{thm:reciprocal}), we ran $60$ alternating trajectories ($240$ full level-$2$ DPS dual updates, $288$ factor SDPs, both unanchored and anchored on a complex Choi-witnessed PPT control), $36$ level-$3$/$4$ checks, and $1{,}822$ fixed-gauge Theorem~\ref{thm:cpweight} SDPs. No counterexample emerged; all $60/60$ rounded integer endpoints (\texttt{adversarial-neighbors.json}) are certified EB, and all $13$ structured pairs violating Theorem~\ref{thm:cpweight} are completely explained by Theorem~\ref{thm:gap}.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Summary of independent exact verification and Lean~4.36.0 audit.}\label{tab:audit}
+\vspace{4pt}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Verification layer & Scope & Result \\
+\midrule
+Certificate SHA-256 & All $12$ JSON certificates in \texttt{SHA256SUMS} & $12/12$ verified \\
+Python/FLINT suite & \texttt{pytest -v} (identities, tamper tests, controls) & $51/51$ passed ($12.65$\,s) \\
+Code hygiene & \texttt{ruff check} and \texttt{ruff format --check} & $24/24$ files clean \\
+Lean~4.36.0 build & \texttt{DocPpt}, \texttt{TPData}, \texttt{Audit} & $8/8$ jobs, $0$ warnings \\
+Lean axiom audit & $54$ theorems + \texttt{run\_cmd} allowlist check & $0$ \texttt{sorry}, $0$ \texttt{Classical.choice} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:audit} summarizes the independent exact audit. In particular, the standalone Lean~4.36.0 development formally verifies the DOC composition and filtering laws over abstract scalars and Gaussian integers, the modulus-matching identity, the width-two attenuation and star-defect algebra, the rank-one sector and tomographic elimination identities, the $16$-atom asymmetric complex certificate, the $5$-dimensional Horn control (\texttt{horn-control-5.json}), the extreme-ray all-gauge separation and $16$-atom Gaussian-rational decomposition of Theorem~\ref{thm:gap}, the $17$ positive polynomial coefficients of the infinite family, the rational TP channel realizations, and the $24$-dimensional coupled-core lower bound denominator.
+
+\section*{Data Availability}
+All code, $12$ SHA-256-indexed certificates, search ledgers, proof notes, and Lean~4.36.0 formalizations are available at \url{https://github.com/CraneBW/doc4-ppt2}.
+
+\begin{thebibliography}{9}
+
+\bibitem{MarquezGonzalez2026}
+S.~A. M\'arquez Gonz\'alez,
+\emph{Toroidal-Core Certificates for PPT-Squared Diagonal Orthogonal Covariant Channels},
+\href{https://arxiv.org/abs/2609.32979}{arXiv:2609.32979v1} (2026).
+
+\bibitem{BritzLaurent2025}
+J.~Britz and M.~Laurent,
+\emph{Semidefinite hierarchies for diagonal unitary invariant bipartite quantum states},
+\href{https://arxiv.org/abs/2512.06551}{arXiv:2512.06551} (2025/2026).
+
+\bibitem{ChristandlMullerHermesWolf2019}
+M.~Christandl, A.~M\"uller-Hermes, and M.~M. Wolf,
+\emph{When do composed maps become entanglement breaking?},
+Ann.\ Henri Poincar\'e \textbf{20} (2019), 2295--2322.
+
+\bibitem{ChenYangTang2019}
+L.~Chen, Y.~Yang, and W.-S. Tang,
+\emph{Positive-partial-transpose square conjecture for $n=3$},
+Phys.\ Rev.\ A \textbf{99} (2019), 012337.
+
+\bibitem{SinghNechita2021}
+S.~Singh and I.~Nechita,
+\emph{Diagonal unitary and orthogonal symmetries in quantum theory},
+Quantum \textbf{5} (2021), 519.
+
+\bibitem{SinghNechita2022}
+S.~Singh and I.~Nechita,
+\emph{The $\mathrm{PPT}^2$ conjecture holds for all Choi-type maps},
+Ann.\ Henri Poincar\'e \textbf{23} (2022), 3311--3329.
+
+\bibitem{NechitaPark2026}
+I.~Nechita and S.-J. Park,
+\emph{Random covariant quantum channels},
+Ann.\ Henri Poincar\'e \textbf{27} (2026), 847.
+
+\bibitem{KribsLevickPereiraRahaman2024}
+D.~W. Kribs, J.~Levick, R.~Pereira, and M.~Rahaman,
+\emph{Operator algebra generalization of a theorem of Watrous and mixed unitary quantum channels},
+J.\ Phys.\ A: Math.\ Theor.\ \textbf{57} (2024), 115303.
+
+\bibitem{LiTam1994}
+C.-K. Li and B.-S. Tam,
+\emph{A note on extreme correlation matrices},
+SIAM J.\ Matrix Anal.\ Appl.\ \textbf{15} (1994), 903--908.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,6 @@
+name = "DocPpt"
+version = "0.1.0"
+defaultTargets = ["DocPpt"]
+
+[[lean_lib]]
+name = "DocPpt"

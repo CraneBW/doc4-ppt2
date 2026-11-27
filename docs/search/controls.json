@@ -1,0 +1,152 @@
+[
+  {
+    "case": "BL-three-cycle",
+    "d": 4,
+    "level": 2,
+    "mode": "cldui",
+    "solver": "SCS",
+    "status": "infeasible",
+    "iterations": 75,
+    "max_block": 7
+  },
+  {
+    "case": "BL-three-cycle",
+    "d": 4,
+    "level": 2,
+    "mode": "cldui",
+    "solver": "CLARABEL",
+    "status": "infeasible",
+    "iterations": 9,
+    "max_block": 7
+  },
+  {
+    "case": "complex-composition",
+    "d": 4,
+    "level": 2,
+    "mode": "cldui",
+    "solver": "SCS",
+    "status": "optimal",
+    "iterations": 25,
+    "max_block": 7,
+    "max_marginal_error": 1.480309289036974e-08,
+    "min_block_eigenvalue": 5.481328346795608e-05
+  },
+  {
+    "case": "complex-composition",
+    "d": 4,
+    "level": 2,
+    "mode": "cldui",
+    "solver": "CLARABEL",
+    "status": "optimal",
+    "iterations": 8,
+    "max_block": 7,
+    "max_marginal_error": 1.3877787807814457e-17,
+    "min_block_eigenvalue": 0.000296093534313233
+  },
+  {
+    "case": "clustered-extreme-square",
+    "d": 4,
+    "level": 2,
+    "mode": "cldui",
+    "solver": "SCS",
+    "status": "optimal",
+    "iterations": 25,
+    "max_block": 7,
+    "max_marginal_error": 1.2509164017127095e-09,
+    "min_block_eigenvalue": 0.0005152124524474661
+  },
+  {
+    "case": "clustered-extreme-square",
+    "d": 4,
+    "level": 2,
+    "mode": "cldui",
+    "solver": "CLARABEL",
+    "status": "optimal",
+    "iterations": 7,
+    "max_block": 7,
+    "max_marginal_error": 4.461708780212348e-15,
+    "min_block_eigenvalue": 0.0029179839626572025
+  },
+  {
+    "case": "BL-three-cycle",
+    "d": 4,
+    "level": 2,
+    "mode": "ldoi",
+    "solver": "SCS",
+    "status": "infeasible",
+    "iterations": 75,
+    "max_block": 10
+  },
+  {
+    "case": "BL-three-cycle",
+    "d": 4,
+    "level": 2,
+    "mode": "ldoi",
+    "solver": "CLARABEL",
+    "status": "solver_error",
+    "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+  },
+  {
+    "case": "BL-three-cycle",
+    "d": 4,
+    "level": 2,
+    "mode": "ldoi",
+    "solver": "CLARABEL",
+    "retry": {
+      "max_iter": 250,
+      "chordal_decomposition_enable": false,
+      "tol_feas": 1e-07,
+      "tol_gap_abs": 1e-07
+    },
+    "status": "solver_error",
+    "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+  },
+  {
+    "case": "complex-composition",
+    "d": 4,
+    "level": 2,
+    "mode": "ldoi",
+    "solver": "SCS",
+    "status": "optimal",
+    "iterations": 25,
+    "max_block": 10,
+    "max_marginal_error": 1.2282788230955077e-08,
+    "min_block_eigenvalue": 0.0001951947396999349
+  },
+  {
+    "case": "complex-composition",
+    "d": 4,
+    "level": 2,
+    "mode": "ldoi",
+    "solver": "CLARABEL",
+    "status": "optimal",
+    "iterations": 8,
+    "max_block": 10,
+    "max_marginal_error": 5.855125412290718e-15,
+    "min_block_eigenvalue": 0.00034888755501839256
+  },
+  {
+    "case": "clustered-extreme-square",
+    "d": 4,
+    "level": 2,
+    "mode": "ldoi",
+    "solver": "SCS",
+    "status": "optimal",
+    "iterations": 25,
+    "max_block": 10,
+    "max_marginal_error": 4.2075821299336624e-09,
+    "min_block_eigenvalue": 9.095116160099295e-05
+  },
+  {
+    "case": "clustered-extreme-square",
+    "d": 4,
+    "level": 2,
+    "mode": "ldoi",
+    "solver": "CLARABEL",
+    "status": "optimal",
+    "iterations": 7,
+    "max_block": 10,
+    "max_marginal_error": 3.011479954295737e-15,
+    "min_block_eigenvalue": 0.0027690438177597042
+  }
+]

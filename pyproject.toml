@@ -1,0 +1,9 @@
+[project]
+name = "docppt"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["sympy", "numpy", "scipy", "cvxpy", "python-flint"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

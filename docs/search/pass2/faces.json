@@ -1,0 +1,72 @@
+{
+  "4-single": {
+    "nullity": 1,
+    "single": 4,
+    "double": 2,
+    "zero": 0,
+    "reciprocal_failures": 6
+  },
+  "4-double": {
+    "nullity": 1,
+    "single": 0,
+    "double": 6,
+    "zero": 0,
+    "reciprocal_failures": 6
+  },
+  "4-sparse": {
+    "nullity": 1,
+    "single": 4,
+    "double": 1,
+    "zero": 1,
+    "reciprocal_failures": 6
+  },
+  "4-cluster": {
+    "nullity": 1,
+    "single": 0,
+    "double": 6,
+    "zero": 0,
+    "reciprocal_failures": 6
+  },
+  "4-gap": {
+    "nullity": 1,
+    "single": 0,
+    "double": 5,
+    "zero": 1,
+    "reciprocal_failures": 6
+  },
+  "5-single": {
+    "nullity": 1,
+    "single": 8,
+    "double": 2,
+    "zero": 0,
+    "reciprocal_failures": 10
+  },
+  "5-double": {
+    "nullity": 1,
+    "single": 0,
+    "double": 9,
+    "zero": 1,
+    "reciprocal_failures": 10
+  },
+  "5-sparse": {
+    "nullity": 1,
+    "single": 8,
+    "double": 1,
+    "zero": 1,
+    "reciprocal_failures": 10
+  },
+  "5-cluster": {
+    "nullity": 1,
+    "single": 0,
+    "double": 10,
+    "zero": 0,
+    "reciprocal_failures": 10
+  },
+  "5-gap": {
+    "nullity": 1,
+    "single": 0,
+    "double": 9,
+    "zero": 1,
+    "reciprocal_failures": 9
+  }
+}
